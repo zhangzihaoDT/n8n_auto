@@ -1,0 +1,95 @@
+{
+  "meta": {
+    "instanceId": "data-debug-instance"
+  },
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "manual-trigger-debug",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "message-assignment",
+              "name": "message",
+              "value": "测试数据",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set-message-debug",
+      "name": "Set Message",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [360, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://open.feishu.cn/open-apis/bot/v2/hook/187810d0-8ee8-4ac6-9f17-e48ca6eed509",
+        "authentication": "none",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "msg_type",
+              "value": "text"
+            },
+            {
+              "name": "content",
+              "value": "={{ {text: '数据调试 - $json: ' + JSON.stringify($json)} }}"
+            }
+          ]
+        }
+      },
+      "id": "debug-send-feishu",
+      "name": "Debug Send to Feishu",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [480, 300]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Set Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Message": {
+      "main": [
+        [
+          {
+            "node": "Debug Send to Feishu",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {}
+}
